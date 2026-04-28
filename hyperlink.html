@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Honda Motorcycle Catalog</title>
+    <style>
+        body { font-family: Arial; background: #f4f4f4; padding: 20px; }
+        .card { background: white; padding: 15px; margin: 10px; border-radius: 10px; }
+        .top { font-size: 20px; font-weight: bold; }
+        input, select { padding: 8px; margin: 5px; }
+    </style>
+</head>
+<body>
+
+<h1>Honda Motorcycle Catalog</h1>
+
+<input id="search" placeholder="Search motorcycle...">
+<select id="category" onchange="filterData()">
+    <option value="">All</option>
+    <option value="Scooter">Scooter</option>
+    <option value="Sport">Sport</option>
+    <option value="Naked">Naked</option>
+    <option value="Underbone">Underbone</option>
+    <option value="Trail">Trail</option>
+    <option value="Adventure">Adventure</option>
+    <option value="Cruiser">Cruiser</option>
+    <option value="Cub">Cub</option>
+</select>
+<button onclick="filterData()">Filter</button>
+
+<h2>Ranked List</h2>
+<div id="result"></div>
+
+<script>
+    const honda_db = [
+
+    /* SCOOTER */
+    {name:"Honda Beat", category:"Scooter", cc:110, fuel:60, power:8.8, torque:9.2, price:1500, year:2023},
+    {name:"Honda Genio", category:"Scooter", cc:110, fuel:59, power:8.8, torque:9.3, price:1600, year:2023},
+    {name:"Honda Scoopy", category:"Scooter", cc:110, fuel:59, power:8.8, torque:9.3, price:1700, year:2024},
+    {name:"Honda Vario 125", category:"Scooter", cc:125, fuel:51, power:11.0, torque:10.8, price:2200, year:2023},
+    {name:"Honda Vario 160", category:"Scooter", cc:160, fuel:46, power:15.4, torque:13.8, price:2500, year:2024},
+    {name:"Honda PCX 160", category:"Scooter", cc:160, fuel:45, power:15.8, torque:15.0, price:3000, year:2024},
+    {name:"Honda ADV 160", category:"Scooter", cc:160, fuel:45, power:16.0, torque:14.7, price:3200, year:2024},
+    {name:"Honda Forza 250", category:"Scooter", cc:250, fuel:30, power:23.0, torque:24.0, price:5200, year:2023},
+    
+    /* UNDERBONE / BEBEK */
+    {name:"Honda Revo", category:"Underbone", cc:110, fuel:62, power:8.7, torque:8.7, price:1500, year:2023},
+    {name:"Honda Supra X 125", category:"Underbone", cc:125, fuel:57, power:9.3, torque:10.6, price:1800, year:2023},
+    {name:"Honda Supra GTR 150", category:"Underbone", cc:150, fuel:45, power:16.1, torque:14.2, price:2700, year:2024},
+    {name:"Honda Sonic 150R", category:"Underbone", cc:150, fuel:40, power:16.0, torque:13.5, price:2600, year:2023},
+    
+    /* SPORT */
+    {name:"Honda CBR150R", category:"Sport", cc:150, fuel:40, power:16.8, torque:14.4, price:2800, year:2023},
+    {name:"Honda CBR250RR", category:"Sport", cc:250, fuel:29, power:38.0, torque:25.0, price:6500, year:2024},
+    {name:"Honda CBR500R", category:"Sport", cc:500, fuel:27, power:47.0, torque:43.0, price:9000, year:2023},
+    {name:"Honda CBR1000RR-R", category:"Sport", cc:1000, fuel:15, power:214.0, torque:113.0, price:28000, year:2024},
+    
+    /* NAKED */
+    {name:"Honda CB150R Streetfire", category:"Naked", cc:150, fuel:40, power:16.9, torque:13.7, price:2700, year:2023},
+    {name:"Honda CB300R", category:"Naked", cc:300, fuel:30, power:31.0, torque:27.0, price:5500, year:2023},
+    {name:"Honda CB650R", category:"Naked", cc:650, fuel:21, power:94.0, torque:63.0, price:12000, year:2024},
+    {name:"Honda CB1000R", category:"Naked", cc:1000, fuel:17, power:143.0, torque:104.0, price:16000, year:2023},
+    
+    /* TRAIL */
+    {name:"Honda CRF150L", category:"Trail", cc:150, fuel:38, power:12.9, torque:12.4, price:3000, year:2023},
+    {name:"Honda CRF250 Rally", category:"Trail", cc:250, fuel:34, power:24.4, torque:22.6, price:6000, year:2024},
+    {name:"Honda CRF450R", category:"Trail", cc:450, fuel:20, power:55.0, torque:50.0, price:10000, year:2023},
+    
+    /* ADVENTURE */
+    {name:"Honda Africa Twin", category:"Adventure", cc:1100, fuel:18, power:101.0, torque:105.0, price:15000, year:2024},
+    {name:"Honda X-ADV 750", category:"Adventure", cc:750, fuel:27, power:58.6, torque:69.0, price:12000, year:2023},
+    {name:"Honda NC750X", category:"Adventure", cc:750, fuel:28, power:58.0, torque:69.0, price:11000, year:2023},
+    
+    /* CRUISER */
+    {name:"Honda Rebel 500", category:"Cruiser", cc:500, fuel:27, power:47.0, torque:43.0, price:8500, year:2023},
+    {name:"Honda Shadow Phantom", category:"Cruiser", cc:750, fuel:25, power:45.0, torque:65.0, price:9000, year:2023},
+    
+    /* CUB / CLASSIC */
+    {name:"Honda Super Cub C125", category:"Cub", cc:125, fuel:60, power:9.5, torque:10.4, price:3500, year:2023}
+    
+    ];
+
+function calculateScore(bike){
+    return (bike.power * 0.4) + (bike.torque * 0.3) + (bike.fuel * 0.3);
+}
+
+function filterData(){
+    let search = document.getElementById("search").value.toLowerCase();
+    let category = document.getElementById("category").value;
+
+    let result = honda_db;
+
+    if(search){
+        result = result.filter(b => b.name.toLowerCase().includes(search));
+    }
+
+    if(category){
+        result = result.filter(b => b.category === category);
+    }
+
+    result.sort((a,b) => calculateScore(b) - calculateScore(a));
+
+    display(result);
+}
+
+function display(data){
+    let html = "";
+    data.forEach((bike, i) => {
+        let score = calculateScore(bike).toFixed(2);
+        html += `
+        <div class="card">
+            <div class="top">${i+1}. ${bike.name}</div>
+            <p>${bike.category} | ${bike.cc}cc</p>
+            <p>Fuel: ${bike.fuel} km/l | Power: ${bike.power} HP | Torque: ${bike.torque} Nm</p>
+            <p><b>Score: ${score}</b></p>
+        </div>
+        `;
+    });
+
+    document.getElementById("result").innerHTML = html;
+}
+
+// tampilkan data awal
+display(honda_db);
+</script>
+
+</body>
+</html>
